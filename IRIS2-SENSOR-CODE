@@ -2,9 +2,9 @@
 // Atkomentē TIKAI VIENU sensora tipu. Tiek kompilēts tikai šī tipa kods un bibliotēkas,
 // tāpēc RAM un flash patēriņš ir daudz mazāks nekā tad, ja tiek kompilēti visi tipi.
 // #define SENSOR_PH
-// #define SENSOR_EC
+#define SENSOR_EC
 // #define SENSOR_TH
-#define SENSOR_THCO2
+// #define SENSOR_THCO2
 // #define SENSOR_SH
 // #define SENSOR_ASH
 // #define SENSOR_TEST
@@ -145,12 +145,13 @@ void Ph_cal_seq(const char* string);
 #define rx2 11
 #define tx2 10
 SoftwareSerial myserial(rx2, tx2);
-String sensorstring = "";
+String inputstring = "";                              //a string to hold incoming data from the PC
+String sensorstring = "";                             //a string to hold the data from the Atlas Scientific product
 boolean sensor_string_complete = false;
 void print_EC_data(void);
 #endif
 
-void cal_seq();
+
 
 
 // *********************** SH *******************
@@ -160,6 +161,7 @@ float cap_max;
 bool calibration;
 float capacitance;
 int moisture;
+
 
 
 void setup() {
@@ -186,20 +188,7 @@ void setup() {
   Serial.begin(250000);
   delay(10);
 
-  // ***********Calibrate confirmation dialogue***********
 
-  Serial.println(F("Press enter to enter calibration Mode"));
-  while(millis() <10000) {
-    char we_check_newline = Serial.read();
-    if (we_check_newline == '\n') {   //check if input is the same to newline
-        // Serial.println(F("testpoint"));
-        delay(10);
-        cal_seq();
-            }
-    // Serial.write(".");
-    // (izņemts: we_check_newline = ""; — char mainīgajam tika piešķirta virknes adrese)
-  }
-delay(10);
 
 
   //power.setSleepMode(POWERDOWN_SLEEP);
@@ -242,6 +231,8 @@ delay(10);
       while (1)
         ;
     }
+
+    scd30.selfCalibrationEnabled(false);
   }
 #endif
 
@@ -280,7 +271,9 @@ delay(10);
   sensorstring.reserve(30);  //set aside some bytes for receiving data from Atlas Scientific product
   myserial.print(F("L,0"));     //Lai izsledz
   myserial.print('\r');      //diodi
-
+  String inputstring = "";                              //a string to hold incoming data from the PC
+String sensorstring = "";                             //a string to hold the data from the Atlas Scientific product
+boolean sensor_string_complete = false; 
   delay(500);
   digitalWrite(sensorPowerPin, LOW);
   delay(100);
@@ -306,6 +299,21 @@ delay(10);
     Serial.println(maximumSH);  //currently unneccessery as the values of analog sensor are truly analog - no inicialization required.
     delay(2000);
   }
+
+    // ***********Calibrate confirmation dialogue***********
+
+  Serial.println(F("Press enter to enter calibration Mode"));
+  while(millis() <10000) {
+    char we_check_newline = Serial.read();
+    if (we_check_newline == '\n') {   //check if input is the same to newline
+        // Serial.println(F("testpoint"));
+        delay(10);
+        cal_seq();
+            }
+    // Serial.write(".");
+    // (izņemts: we_check_newline = ""; — char mainīgajam tika piešķirta virknes adrese)
+  }
+delay(10);
 
 
   // ******** RADIO SETTINGS ************
@@ -948,34 +956,75 @@ void loop() {
 
 
 #ifdef SENSOR_EC
-void print_EC_data(void) {  //this function will pars the string
 
-  char sensorstring_array[30];  //we make a char array
-  char *EC;                     //char pointer used in string parsing
-  char *TDS;                    //char pointer used in string parsing
-  char *SAL;                    //char pointer used in string parsing
-  char *GRAV;                   //char pointer used in string parsing
-  // float f_ec;                                         //used to hold a floating point number that is the EC
+void print_EC_data(void) {                            //this function will pars the string  
 
-  sensorstring.toCharArray(sensorstring_array, 30);  //convert the string to a char array
-  EC = strtok(sensorstring_array, ",");              //let's pars the array at each comma
-  TDS = strtok(NULL, ",");                           //let's pars the array at each comma
-  SAL = strtok(NULL, ",");                           //let's pars the array at each comma
-  GRAV = strtok(NULL, ",");                          //let's pars the array at each comma
+  char sensorstring_array[30];                        //we make a char array
+  char *EC;                                           //char pointer used in string parsing
+  char *TDS;                                          //char pointer used in string parsing
+  char *SAL;                                          //char pointer used in string parsing
+  char *GRAV;                                         //char pointer used in string parsing
+  float f_ec;                                         //used to hold a floating point number that is the EC
+  
+  sensorstring.toCharArray(sensorstring_array, 30);   //convert the string to a char array 
+  EC = strtok(sensorstring_array, ",");               //let's pars the array at each comma
+  TDS = strtok(NULL, ",");                            //let's pars the array at each comma
+  SAL = strtok(NULL, ",");                            //let's pars the array at each comma
+  GRAV = strtok(NULL, ",");                           //let's pars the array at each comma
 
-  //Serial.print(F("EC:"));                                //we now print each value we parsed separately
-  //Serial.println(EC);                                 //this is the EC value
+  Serial.print("EC:");                                //we now print each value we parsed separately
+  Serial.println(EC);                                 //this is the EC value
 
-  //Serial.println();                                   //this just makes the output easier to read
+  Serial.print("TDS:");                               //we now print each value we parsed separately
+  Serial.println(TDS);                                //this is the TDS value
 
-  if (EC != NULL) f_ec = atof(EC);  //uncomment this line to convert the char to a float
+  Serial.print("SAL:");                               //we now print each value we parsed separately
+  Serial.println(SAL);                                //this is the salinity value
+
+  Serial.print("GRAV:");                              //we now print each value we parsed separately
+  Serial.println(GRAV);                               //this is the specific gravity
+  Serial.println();                                   //this just makes the output easier to read
+  
+//f_ec= atof(EC);                                     //uncomment this line to convert the char to a float
 }
+
+// void print_EC_data(void) {  //this function will pars the string
+
+//     char sensorstring_array[30];                        //we make a char array
+//   char *EC;                                           //char pointer used in string parsing
+//   char *TDS;                                          //char pointer used in string parsing
+//   char *SAL;                                          //char pointer used in string parsing
+//   char *GRAV;                                         //char pointer used in string parsing
+//   float f_ec;                                         //used to hold a floating point number that is the EC
+  
+//   sensorstring.toCharArray(sensorstring_array, 30);   //convert the string to a char array 
+//   EC = strtok(sensorstring_array, ",");               //let's pars the array at each comma
+//   TDS = strtok(NULL, ",");                            //let's pars the array at each comma
+//   SAL = strtok(NULL, ",");                            //let's pars the array at each comma
+//   GRAV = strtok(NULL, ",");                           //let's pars the array at each comma
+
+//   Serial.print("EC:");                                //we now print each value we parsed separately
+//   Serial.println(EC);                                 //this is the EC value
+
+//   Serial.print("TDS:");                               //we now print each value we parsed separately
+//   Serial.println(TDS);                                //this is the TDS value
+
+//   Serial.print("SAL:");                               //we now print each value we parsed separately
+//   Serial.println(SAL);                                //this is the salinity value
+
+//   Serial.print("GRAV:");                              //we now print each value we parsed separately
+//   Serial.println(GRAV);                               //this is the specific gravity
+//   Serial.println();  
+// f_ec = atof(EC);  //uncomment this line to convert the char to a float
+// }
 #endif
 
 
 
 //********************CALIBRATION************************
 void cal_seq() {
+pinMode(sensorPowerPin, HIGH);
+  uint32_t caltime=0;
   Serial.println(F("calibration started! if you wish to exit calibration mode - please press reset"));
 #ifdef SENSOR_PH
     if (pH.begin()) {
@@ -985,8 +1034,14 @@ void cal_seq() {
   digitalWrite(sensorPowerPin, HIGH);
 Serial.println(F("insert the pH probe in the 7pH solution, press enter to continue"));
   while ((Serial.available() == 0) && (Serial.read() != '\n')) {Serial.read();pH.read_ph();}// wait until user has pressed enter
-   Serial.println(F("phcal7. please wait 60s for the measurements to settle"));
-   delay(60000);
+  Serial.println(F("phcal7. please wait 60s for the measurements to settle"));
+  //  delay(60000);
+  caltime = millis();
+  while ((caltime+60000)>millis()) {
+  Serial.read();
+  Serial.println(pH.read_ph());
+  delay(5000);
+  }
     Ph_cal_seq("CAL,7");
   Serial.read();
 Serial.read();
@@ -994,7 +1049,12 @@ Serial.read();
   Serial.println(F("insert the pH probe in the 4pH solution, press enter to continue"));
   while ((Serial.available() == 0) && (Serial.read() != '\n')) {Serial.read();pH.read_ph();}// wait until user has pressed enter
     Serial.println(F("phcal4. please wait 60s for the measurements to settle"));
-    delay(60000);
+     caltime = millis();
+  while ((caltime+60000)>millis()) {
+  Serial.read();
+  Serial.println(pH.read_ph());
+  delay(5000);
+  }
       Ph_cal_seq("CAL,4");
     
       delay(2000);
@@ -1004,7 +1064,12 @@ Serial.read();
       Serial.println(F("insert the pH probe in the 10pH solution, press enter to continue"));
   while ((Serial.available() == 0) && (Serial.read() != '\n')) {Serial.read();pH.read_ph();}// wait until user has pressed enter
     Serial.println(F("phcal10. please wait 60s for the measurements to settle"));
-    delay(60000);
+     caltime = millis();
+  while ((caltime+60000)>millis()) {
+  Serial.read();
+  Serial.println(pH.read_ph());
+  delay(5000);
+  }
     Ph_cal_seq("CAL,10");
   Serial.read();
 Serial.read();
@@ -1020,31 +1085,47 @@ Serial.read();
 
 
 #ifdef SENSOR_EC
+
  if (strcmp(groupID, "$EC") == 0) {
+    pinMode(sensorPowerPin, OUTPUT);
 digitalWrite(sensorPowerPin, HIGH);
-  Serial.println(F("EC test"));
+    delay(500);
   myserial.begin(9600);      //set baud rate for the software serial port to 9600
+  inputstring.reserve(10);
   sensorstring.reserve(30);  //set aside some bytes for receiving data from Atlas Scientific product
   myserial.print(F("L,0"));     //Lai izsledz
   myserial.print('\r');      //diodi
+
+  
+  delay(1000);
+ 
+
+  
+
+    Serial.read();
+
 while(1) { //will be exited only when reset is pressed.
-  if (Serial.available()) {                //if a string from the PC has been received in its entirety
-   String inputstring = Serial.readStringUntil(13);           //read the string until we see a <CR>
+
+if (Serial.available()) {                //if a string from the PC has been received in its entirety
+    inputstring = Serial.readStringUntil(13);           //read the string until we see a <CR>
     myserial.print(inputstring);                      //send that string to the Atlas Scientific product
     myserial.print('\r');                             //add a <CR> to the end of the string
     inputstring = "";                                 //clear the string
+    // Serial.print("TESTPOInT1");
   }
 
   if (myserial.available() > 0) {                     //if we see that the Atlas Scientific product has sent a character
     char inchar = (char)myserial.read();              //get the char we just received
     sensorstring += inchar;                           //add the char to the var called sensorstring
     if (inchar == '\r') {                             //if the incoming character is a <CR>
-      sensor_string_complete = true;                  //set the flag
+      sensor_string_complete = true;    
+      // Serial.print("TESTPOInT2");             
     }
   }
 
 
   if (sensor_string_complete == true) {               //if a string from the Atlas Scientific product has been received in its entirety
+  // Serial.print("TESTPOInT3");
     if (isdigit(sensorstring[0]) == false) {          //if the first character in the string is a digit
       Serial.println(sensorstring);                   //send that string to the PC's serial monitor
     }
@@ -1056,11 +1137,11 @@ while(1) { //will be exited only when reset is pressed.
     sensor_string_complete = false;                   //reset the flag used to tell if we have received a completed string from the Atlas Scientific product
   }
 }
-
  }
 #endif
 #ifdef SENSOR_THCO2
  if (strcmp(groupID, "$THCO2") == 0) {
+  scd30.selfCalibrationEnabled(true);
 analogReference(INTERNAL);  //should be internal
   delay(10);
     digitalWrite(sensorPowerPin, HIGH);
@@ -1150,3 +1231,6 @@ void Ph_cal_seq(const char* string) {
   }
 }
 #endif
+
+
+
