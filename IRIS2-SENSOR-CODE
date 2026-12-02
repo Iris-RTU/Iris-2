@@ -2,9 +2,9 @@
 // Atkomentē TIKAI VIENU sensora tipu. Tiek kompilēts tikai šī tipa kods un bibliotēkas,
 // tāpēc RAM un flash patēriņš ir daudz mazāks nekā tad, ja tiek kompilēti visi tipi.
 // #define SENSOR_PH
-#define SENSOR_EC
+// #define SENSOR_EC
 // #define SENSOR_TH
-// #define SENSOR_THCO2
+#define SENSOR_THCO2
 // #define SENSOR_SH
 // #define SENSOR_ASH
 // #define SENSOR_TEST
@@ -61,7 +61,7 @@ SCD30 airSensor;
 
 #ifdef SENSOR_TH
 #include "Adafruit_SHT31.h"
-bool enableHeater = false;
+bool enableHeater = false;x
 uint8_t loopCnt = 0;
 Adafruit_SHT31 sht31 = Adafruit_SHT31();
 #endif
@@ -185,7 +185,7 @@ void setup() {
   sensIDint = atoi(sensID);
   targetSecond = sensIDint;
 
-  Serial.begin(250000);
+  Serial.begin(2500000);
   delay(10);
 
 
@@ -231,8 +231,9 @@ void setup() {
       while (1)
         ;
     }
+    airSensor.setAutoSelfCalibration(false);
 
-    scd30.selfCalibrationEnabled(false);
+  
   }
 #endif
 
@@ -1141,7 +1142,11 @@ if (Serial.available()) {                //if a string from the PC has been rece
 #endif
 #ifdef SENSOR_THCO2
  if (strcmp(groupID, "$THCO2") == 0) {
-  scd30.selfCalibrationEnabled(true);
+  
+
+    //The SCD30 has data ready every two seconds
+
+
 analogReference(INTERNAL);  //should be internal
   delay(10);
     digitalWrite(sensorPowerPin, HIGH);
@@ -1157,6 +1162,7 @@ analogReference(INTERNAL);  //should be internal
       // Serial.print(F("."));
       delay(1);
     }
+    airSensor.setAutoSelfCalibration(true);
     // Serial.println ("");
 
     //airSensor.begin();
@@ -1168,7 +1174,14 @@ while (1) {
     while (airSensor.dataAvailable() != true) {
       delay(10);
     }
-   
+    
+    Serial.print("Auto calibration set to ");
+
+    if (airSensor.getAutoSelfCalibration() == true) 
+        Serial.println("true");
+    else
+        Serial.println("false");
+    
     // Serial.println ("");
 
     //Serial.println(F("Save data"));
