@@ -10,8 +10,8 @@
 // #define SENSOR_TEST
 
 
-char sensID[] = "25";     // 0  1  2  3 .... 59
-String defaut_channel = "C100";  //Needs to have all three digits: example Channel 30 = "C030"
+char sensID[] = "35";     // 0  1  2  3 .... 59
+String defaut_channel = "C095";  //Needs to have all three digits: example Channel 30 = "C030"
 long sendPeriodMinutes = 1;
 bool system_with_relay = 0;  //enables channel switching
 bool CALIBRATION_SEQ=0; //will be asked in Serial monitor when connected to a serial adapter & have pressed reset. please do not touch 
@@ -173,7 +173,7 @@ void setup() {
   //power.autoCalibrate();
   // power.setSleepMode(STANDBY_SLEEP);  // sūta precīzi, tērē 0.8mA
   power.calibrate(power.getMaxTimeout());
-  //   power.setSleepMode(STANDBY_SLEEP);
+  //  egin power.setSleepMode(STANDBY_SLEEP);
   //  power.setSleepMode(POWERDOWN_SLEEP);
   // //   power.setSleepResolution(SLEEP_512MS);
   power.setSleepResolution(SLEEP_16MS);
@@ -185,7 +185,7 @@ void setup() {
   sensIDint = atoi(sensID);
   targetSecond = sensIDint;
 
-  Serial.begin(2500000);
+  Serial.begin(250000);
   delay(10);
 
 
@@ -231,7 +231,7 @@ void setup() {
       while (1)
         ;
     }
-    airSensor.setAutoSelfCalibration(false);
+    airSensor.setAutoSelfCalibration(false); //disabling ASC, so it doesnt mess up with data
 
   
   }
@@ -1162,7 +1162,7 @@ analogReference(INTERNAL);  //should be internal
       // Serial.print(F("."));
       delay(1);
     }
-    airSensor.setAutoSelfCalibration(true);
+    airSensor.setAutoSelfCalibration(true);//enable ASC calibration
     // Serial.println ("");
 
     //airSensor.begin();
@@ -1181,6 +1181,9 @@ while (1) {
         Serial.println("true");
     else
         Serial.println("false");
+    Serial.print("Forced calibration set to ");
+
+    
     
     // Serial.println ("");
 
@@ -1213,7 +1216,19 @@ delay(100);
   Serial.print(F("  V:"));
   Serial.println(voltage);
 delay(100);
+if (Serial.readString() == "FORCED_CAL") {
+  Serial.print("Forced calibration selected, type the rooms ppm: ");
+  for (int i; i<5; i++) {
+    Serial.read(); //clearing Serial 
+  }
+  while (Serial.available() == 0) {
+    Serial.read();
+    // airSensor.setForcedRecalibrationFactor(atoi((Serial.readStringUntil('\n'))));
+    
+  
 }
+
+}}
     }
 #endif
 
