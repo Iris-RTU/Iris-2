@@ -1,0 +1,1032 @@
+[
+    {
+        "id": "cfaecfb99beb1f40",
+        "type": "tab",
+        "label": "Get CO2 measurement delta",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "8a7ad1714ef0bcbe",
+        "type": "influxdb in",
+        "z": "cfaecfb99beb1f40",
+        "influxdb": "1c1a5edef41716e3",
+        "name": "",
+        "query": "",
+        "rawOutput": false,
+        "precision": "",
+        "retentionPolicy": "",
+        "org": "my-org",
+        "x": 1860,
+        "y": 280,
+        "wires": [
+            [
+                "6888a2aa6c6f2c0b",
+                "4d5b196fca389417",
+                "cff2d34e423665bd"
+            ]
+        ]
+    },
+    {
+        "id": "6888a2aa6c6f2c0b",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "x": 2110,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "1fdf2fe03776961c",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "set query BIG TABLE",
+        "func": "\n    const now = Date.now();\n    const range = msg.payload.timeRange.range;\n    let fromtime = now - range;\n    let to = now;\n    let char = \"'\";\n\n msg.query = 'select * from '+msg.payload.sensorTypes +' WHERE time >= now()-2h - ' +range + 'ms' ;\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1600,
+        "y": 260,
+        "wires": [
+            [
+                "8a7ad1714ef0bcbe",
+                "f1aa1b8e017e8e81",
+                "6b635ca24e42871d"
+            ]
+        ]
+    },
+    {
+        "id": "8fbff8f192d78b0f",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "Make Time Range Payload",
+        "func": "// let now = Date.now();\nlet range = msg.payload; // in ms\n\nmsg.topic = \"timeRange\";\n// msg.payload = {\n//     from: now - range,\n//     to: now\n// };\nmsg.payload = {\n    range: range\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 120,
+        "wires": [
+            [
+                "898305baf67e94e2",
+                "8f137bf94cf56b93"
+            ]
+        ]
+    },
+    {
+        "id": "fac6402644ea6821",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "Make SensorType Payload",
+        "func": "msg.topic = \"sensorTypes\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 180,
+        "wires": [
+            [
+                "898305baf67e94e2",
+                "ea9c2123a5f65351",
+                "8f137bf94cf56b93"
+            ]
+        ]
+    },
+    {
+        "id": "7fae7c07467601f5",
+        "type": "inject",
+        "z": "cfaecfb99beb1f40",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 610,
+        "y": 120,
+        "wires": [
+            [
+                "9a2b7533215ae37c"
+            ]
+        ]
+    },
+    {
+        "id": "9a2b7533215ae37c",
+        "type": "ui_dropdown",
+        "z": "cfaecfb99beb1f40",
+        "name": "Time Range",
+        "label": "Select Time Range",
+        "tooltip": "",
+        "place": "Select a time range",
+        "group": "1fc84484f8ab1d8c",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "multiple": false,
+        "options": [
+            {
+                "label": "5 minutes",
+                "value": 300000,
+                "type": "num"
+            },
+            {
+                "label": "15 minutes",
+                "value": 900000,
+                "type": "num"
+            },
+            {
+                "label": "30 minutes",
+                "value": 1800000,
+                "type": "num"
+            },
+            {
+                "label": "1 hour",
+                "value": 3600000,
+                "type": "num"
+            },
+            {
+                "label": "6 hours",
+                "value": 21600000,
+                "type": "num"
+            },
+            {
+                "label": "12 hours",
+                "value": 43200000,
+                "type": "num"
+            },
+            {
+                "label": "1 day",
+                "value": 86400000,
+                "type": "num"
+            },
+            {
+                "label": "1 week",
+                "value": 604800000,
+                "type": "num"
+            },
+            {
+                "label": "1 month (30 days)",
+                "value": 2592000000,
+                "type": "num"
+            },
+            {
+                "label": "1 year (365 days)",
+                "value": 31536000000,
+                "type": "num"
+            }
+        ],
+        "payload": "",
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "x": 770,
+        "y": 120,
+        "wires": [
+            [
+                "8fbff8f192d78b0f"
+            ]
+        ]
+    },
+    {
+        "id": "8c352d9f16dc5463",
+        "type": "ui_ui_control",
+        "z": "cfaecfb99beb1f40",
+        "name": "",
+        "events": "all",
+        "x": 600,
+        "y": 60,
+        "wires": [
+            [
+                "9a2b7533215ae37c"
+            ]
+        ]
+    },
+    {
+        "id": "2e8dc51cfab58df9",
+        "type": "ui_dropdown",
+        "z": "cfaecfb99beb1f40",
+        "name": "Sensor Type",
+        "label": "Select Left Sensor Types",
+        "tooltip": "",
+        "place": "Choose sensor",
+        "group": "1fc84484f8ab1d8c",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "multiple": true,
+        "options": [
+            {
+                "label": "TH",
+                "value": "TH",
+                "type": "str"
+            },
+            {
+                "label": "THCO2",
+                "value": "THCO2",
+                "type": "str"
+            },
+            {
+                "label": "PH",
+                "value": "PH",
+                "type": "str"
+            },
+            {
+                "label": "EC",
+                "value": "EC",
+                "type": "str"
+            },
+            {
+                "label": "aSH",
+                "value": "aSH",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "x": 770,
+        "y": 180,
+        "wires": [
+            [
+                "fac6402644ea6821",
+                "61702537c382f97c"
+            ]
+        ]
+    },
+    {
+        "id": "46a97adf26809ea0",
+        "type": "inject",
+        "z": "cfaecfb99beb1f40",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 610,
+        "y": 180,
+        "wires": [
+            [
+                "2e8dc51cfab58df9"
+            ]
+        ]
+    },
+    {
+        "id": "898305baf67e94e2",
+        "type": "join",
+        "z": "cfaecfb99beb1f40",
+        "name": "Combine All (Manual)",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": true,
+        "accumulate": true,
+        "timeout": "",
+        "count": "2",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "{}",
+        "reduceInitType": "json",
+        "reduceFixup": "",
+        "x": 1250,
+        "y": 140,
+        "wires": [
+            [
+                "11e0e7119e671645",
+                "1fdf2fe03776961c"
+            ]
+        ]
+    },
+    {
+        "id": "11e0e7119e671645",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 12",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1500,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "992855aae44f111d",
+        "type": "ui_table",
+        "z": "cfaecfb99beb1f40",
+        "group": "1fc84484f8ab1d8c",
+        "name": "pilna datu tabula",
+        "order": 2,
+        "width": "14",
+        "height": "7",
+        "columns": [],
+        "outputs": 0,
+        "cts": false,
+        "x": 2500,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "f1aa1b8e017e8e81",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 15",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1820,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "830320ec4e1670a8",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "Make SensorID Payload",
+        "func": "msg.topic = \"sensorID\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1370,
+        "y": 380,
+        "wires": [
+            [
+                "8e2ea25aef0e9122",
+                "8f137bf94cf56b93"
+            ]
+        ]
+    },
+    {
+        "id": "de30c502e73b52a9",
+        "type": "ui_dropdown",
+        "z": "cfaecfb99beb1f40",
+        "name": "Sensor ID",
+        "label": "sensor ID",
+        "tooltip": "",
+        "place": "Choose sensor ID",
+        "group": "1fc84484f8ab1d8c",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "multiple": false,
+        "options": [],
+        "payload": "",
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "x": 1140,
+        "y": 380,
+        "wires": [
+            [
+                "830320ec4e1670a8"
+            ]
+        ]
+    },
+    {
+        "id": "09f6994a67c505cd",
+        "type": "inject",
+        "z": "cfaecfb99beb1f40",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 1130,
+        "y": 320,
+        "wires": [
+            [
+                "de30c502e73b52a9"
+            ]
+        ]
+    },
+    {
+        "id": "88935df35753e033",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "Build Sensor ID Options",
+        "func": "let selectedSensorTypes = msg.selection;\n\nconst allGroupedSensors = msg.payload;\n\nif (!Array.isArray(selectedSensorTypes)) {\n    if (typeof selectedSensorTypes === 'string' && selectedSensorTypes.trim() !== '') {\n        selectedSensorTypes = [selectedSensorTypes];\n    } else {\n        selectedSensorTypes = [];\n    }\n}\n\nlet sensorIDOptions = [];\nlet rawID = [];\nfor (const type of selectedSensorTypes) {\n    if (allGroupedSensors[type]) {\n        const sensorIdsForType = allGroupedSensors[type];\n        for (const id of sensorIdsForType) {\n            let option = {};\n            const label = `${type} - ID ${id}`;\n            option[label] = id;\n            sensorIDOptions.push(option);\n            rawID.push(id);\n        }\n    }\n}\n\nmsg.options = sensorIDOptions;\nmsg.topic = rawID;\nmsg.payload = \"\";\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 930,
+        "y": 380,
+        "wires": [
+            [
+                "de30c502e73b52a9",
+                "09aa06b9299e2319"
+            ]
+        ]
+    },
+    {
+        "id": "d1df4562c671dee7",
+        "type": "influxdb in",
+        "z": "cfaecfb99beb1f40",
+        "influxdb": "70fd2afacf8f9dd4",
+        "name": "",
+        "query": "from(bucket: \"mydb\")\n  |> range(start: -100y)\n  |> filter(fn: (r) => r.sensor_ID != \"\")\n  |> keep(columns: [\"_measurement\", \"sensor_ID\"])\n  |> distinct()\n  |> group(columns: [\"_measurement\"])\n  |> limit(n: 1000)\n  |> group()",
+        "rawOutput": false,
+        "precision": "",
+        "retentionPolicy": "",
+        "org": "organisation",
+        "x": 540,
+        "y": 380,
+        "wires": [
+            [
+                "82f7097e1a2a61fd"
+            ]
+        ]
+    },
+    {
+        "id": "82f7097e1a2a61fd",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "Group Sensors",
+        "func": "const flatData = msg.payload;\nconst groupedSensors = {};\n\nfor (const row of flatData) {\n    if (!groupedSensors[row._measurement]) {\n        groupedSensors[row._measurement] = [];\n    }\n    \n    groupedSensors[row._measurement].push(row.sensor_ID);\n}\n\nflow.set('groupedSensors', groupedSensors);\n\nmsg.payload = groupedSensors;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 380,
+        "wires": [
+            [
+                "88935df35753e033"
+            ]
+        ]
+    },
+    {
+        "id": "ea9c2123a5f65351",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "preserve selection",
+        "func": "msg.selection = msg.payload;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 380,
+        "wires": [
+            [
+                "d1df4562c671dee7"
+            ]
+        ]
+    },
+    {
+        "id": "8e2ea25aef0e9122",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 16",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1500,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "b91cabcdb3f3236c",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "set query",
+        "func": "\n    const now = Date.now();\n    const range = msg.payload.timeRange.range;\n    let fromtime = now - range;\n    let to = now;\nlet id = msg.payload.sensorID;\n    let char = \"'\";\n\n//msg.query = 'select * from THCO2 WHERE time >= now()-2h - ' +range + 'ms'  + ' AND \"sensorID\" = '+char+id+char;\n msg.query = 'select '+ msg.payload.Measurement+  ' from '+msg.payload.sensorTypes+ ' WHERE time >= now()-2h - ' +range + 'ms' + ' AND \"sensorID\" = '+char+id+char;\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1580,
+        "y": 760,
+        "wires": [
+            [
+                "c480d902d51701d6",
+                "0f2a2b42dda43d9e",
+                "b14bbaffdfe1e6b1"
+            ]
+        ]
+    },
+    {
+        "id": "6b635ca24e42871d",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "function 23",
+        "func": "msg.payload = msg.query;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1750,
+        "y": 440,
+        "wires": [
+            [
+                "7d11f84f07a81b42"
+            ]
+        ]
+    },
+    {
+        "id": "7d11f84f07a81b42",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 17",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1920,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "3b9b060166f7939b",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "Make dataType Payload",
+        "func": "msg.topic = \"Measurement\"\nlet measurement = msg.payload;\nif (measurement.length != 0) {\nglobal.set(\"measurement\", measurement);\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1070,
+        "y": 820,
+        "wires": [
+            [
+                "8f137bf94cf56b93"
+            ]
+        ]
+    },
+    {
+        "id": "38544a3d3c6f30f4",
+        "type": "ui_dropdown",
+        "z": "cfaecfb99beb1f40",
+        "name": "Measurement",
+        "label": "measurement",
+        "tooltip": "",
+        "place": "Multiple selection",
+        "group": "1fc84484f8ab1d8c",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "multiple": true,
+        "options": [],
+        "payload": "",
+        "topic": "",
+        "topicType": "str",
+        "className": "",
+        "x": 840,
+        "y": 760,
+        "wires": [
+            [
+                "3b9b060166f7939b"
+            ]
+        ]
+    },
+    {
+        "id": "61702537c382f97c",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "Build Left Data Type Options",
+        "func": "// msg.payload is an array of selected sensor types, e.g. [\"TH\",\"EC\"]\nlet selectedSensors = msg.payload;\n\nconst validDataTypesMap = {\n    \"TH\":    [\"temperature\", \"humidity\", \"voltage\"],\n    \"THCO2\": [\"temperature\", \"humidity\", \"co2\", \"voltage\"],\n    \"PH\":    [\"PH\", \"voltage\"],\n    \"EC\":    [\"EC\", \"voltage\"],\n    \"SH\":    [\"SH_proc\", \"SH_c\"]\n};\n\nlet unionOfDataTypes = new Set();\nselectedSensors.forEach(sensor => {\n    let dtArray = validDataTypesMap[sensor] || [];\n    dtArray.forEach(dt => unionOfDataTypes.add(dt));\n});\n\n// Build dynamic dropdown options using the key-value format\nlet dataTypeOptions = [];\nunionOfDataTypes.forEach(dt => {\n    if (dt === \"temperature\") {\n        dataTypeOptions.push({ temperature: \"temperature\" });\n    } else if (dt === \"humidity\") {\n        dataTypeOptions.push({ humidity: \"humidity\" });\n    } else if (dt === \"co2\") {\n        dataTypeOptions.push({ co2: \"co2\" });\n    } else if (dt === \"PH\") {\n        dataTypeOptions.push({ PH: \"PH\" });\n    } else if (dt === \"EC\") {\n        dataTypeOptions.push({ EC: \"EC\" });\n    } else if (dt === \"voltage\") {\n        dataTypeOptions.push({ voltage: \"voltage\" });\n    } else if (dt === \"SH_proc\") {\n        dataTypeOptions.push({ SH_proc: \"SH_proc\" });\n    } else if (dt === \"SH_c\") {\n        dataTypeOptions.push({ SH_c: \"SH_c\" });\n    }\n});\n\nmsg.options = dataTypeOptions;\nmsg.payload = [];\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 880,
+        "wires": [
+            [
+                "38544a3d3c6f30f4"
+            ]
+        ]
+    },
+    {
+        "id": "f7c979f7b01862bb",
+        "type": "inject",
+        "z": "cfaecfb99beb1f40",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 630,
+        "y": 740,
+        "wires": [
+            [
+                "38544a3d3c6f30f4"
+            ]
+        ]
+    },
+    {
+        "id": "8f137bf94cf56b93",
+        "type": "join",
+        "z": "cfaecfb99beb1f40",
+        "name": "Combine All (Manual)",
+        "mode": "custom",
+        "build": "object",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": true,
+        "accumulate": true,
+        "timeout": "",
+        "count": "4",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "{}",
+        "reduceInitType": "json",
+        "reduceFixup": "",
+        "x": 1350,
+        "y": 760,
+        "wires": [
+            [
+                "b91cabcdb3f3236c"
+            ]
+        ]
+    },
+    {
+        "id": "c480d902d51701d6",
+        "type": "influxdb in",
+        "z": "cfaecfb99beb1f40",
+        "influxdb": "1c1a5edef41716e3",
+        "name": "",
+        "query": "",
+        "rawOutput": false,
+        "precision": "",
+        "retentionPolicy": "",
+        "org": "my-org",
+        "x": 1800,
+        "y": 760,
+        "wires": [
+            [
+                "e6f311c13175488e",
+                "775fac0cb4997841"
+            ]
+        ]
+    },
+    {
+        "id": "0f2a2b42dda43d9e",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 18",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1800,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "b14bbaffdfe1e6b1",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "function 24",
+        "func": "msg.payload = msg.query;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1730,
+        "y": 860,
+        "wires": [
+            [
+                "5f2214e2e1838b50"
+            ]
+        ]
+    },
+    {
+        "id": "5f2214e2e1838b50",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 19",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1900,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "e6f311c13175488e",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "stripping time to minutes",
+        "func": "let working_data = msg.payload;\n\n\nfor (let i = 0; i < working_data.length; i++) {\n   let tmp_data =new Date(working_data[i].time);\n   tmp_data.setSeconds(0,0);\n   working_data[i].time = tmp_data;\n}\nglobal.set(\"reference\", working_data);\nmsg.payload = working_data;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2070,
+        "y": 760,
+        "wires": [
+            [
+                "91a064c7692fc134"
+            ]
+        ]
+    },
+    {
+        "id": "91a064c7692fc134",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "apstradati galvenie dati",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2320,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "775fac0cb4997841",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 22",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2000,
+        "y": 680,
+        "wires": []
+    },
+    {
+        "id": "4d5b196fca389417",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "data_sort & rating",
+        "func": "let working_data = msg.payload;\n\n\n//removing seconds & ms \nfor (let i = 0; i < working_data.length; i++) {\n   let tmp_data =new Date(working_data[i].time);\n   tmp_data.setSeconds(0,0);\n   working_data[i].time = tmp_data;\n}\n//sorting by data SENSOR ID\n\nlet id_list = global.get(\"COMP_ID_LIST\");\nlet interdata = [];\nlet alphaindx = 0;\nlet betaindx = 0;\nfor (let i = 0;i<id_list.length; i++) {\ninterdata[alphaindx] = [];\nbetaindx = 0;\n   for (let b = 0; b < working_data.length-1; b++) {\n         \n               if (working_data[b].sensorID == id_list[i]) {\n                  interdata[alphaindx][betaindx] = working_data[b];//we use seperate values to skip empty fields that do not exist\n         betaindx++;\n      }\n      \n}\n   if ((interdata[alphaindx].length != 0)) {alphaindx++;}//we use seperate values to skip empty fields that do not exist\n}\nlet realid_temp = interdata;\n//data has been sorted. need to get scores\n\n//getting wtf we're measuring\nlet meas = global.get(\"measurement\");\nlet reference = global.get(\"reference\");\n\n\n\n//check if time is alligned\nlet loopchk=0; \nlet sensID = 0;\nlet entry = 0;\n\nlet sumdelta = new Array(interdata.length).fill(0); //ai fixed this\nlet meascnt = 0;\nlet skippedmeas = 0;\n\nlet deviation=[];\nlet real_sensors = [];\nlet id_sc=0;\nif (interdata.length > 0 && reference.length > 0) {\n\n   for (id_sc = 0; id_sc < interdata.length; id_sc++) {//sort by id\n      \n      let sensorIndex = 0;\n      let refIndex = 0;\n   let localmeas = 0;\n      while (\n         sensorIndex < interdata[id_sc].length && refIndex < reference.length\n      ) {\n\n         \n         let sensor = interdata[id_sc][sensorIndex];// load temp data\n         let sensorTime = new Date(sensor.time).getTime();\n         let referenceTime = new Date(reference[refIndex].time).getTime(); //unfuck the time to epoch\n\n         if (sensorTime === referenceTime) {\n            \n            if (meas == \"co2\") { //currently the only measurement\n               sumdelta[id_sc] += (sensor.co2 - reference[refIndex].co2) ** 2; \n            }\n            if (meas == \"temperature\") { //currently the only measurement\n               sumdelta[id_sc] += (sensor.temperature - reference[refIndex].temperature) ** 2;\n            }\n            localmeas++;\n            meascnt++;\n\n            sensorIndex++;\n            refIndex++;\n\n            loopchk = 1;\n\n         }\n         else if (sensorTime > referenceTime) {\n\n            // Reference measurement is missing in sensor data\n            refIndex++;\n            skippedmeas++;\n\n            loopchk = 2;\n\n         }\n         else {\n\n            // Sensor measurement is missing in reference data\n            sensorIndex++;\n            skippedmeas++;\n\n            loopchk = 3;\n         }\n      }\n     deviation[id_sc] = Math.sqrt(sumdelta[id_sc]/localmeas);\n   }\n   \n}\n\nfor (let v= 0; v<realid_temp.length-1; v++) {\nreal_sensors[v] = realid_temp[v][0].sensorID;\n}\n\nmsg.payload = {\n   loopchk: loopchk,\n   sumdelta: sumdelta,\n   deviation: deviation,\n   sensorIDENT: real_sensors,\n   measurementsCompared: meascnt,\n   skippedMeasurements: skippedmeas,\n   interdata: interdata\n};\n\nreturn msg;\n\n\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2250,
+        "y": 260,
+        "wires": [
+            [
+                "5355ecab14df9823",
+                "992855aae44f111d"
+            ]
+        ]
+    },
+    {
+        "id": "5355ecab14df9823",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "apstradati otrie dati",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2530,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "09aa06b9299e2319",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "set COMP_ID_LIST",
+        "func": "let idlist = msg.topic;\nif (idlist.length != 0) {\nglobal.set(\"COMP_ID_LIST\", idlist);\nmsg.payload = idlist;\nreturn msg;\n}\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1050,
+        "y": 480,
+        "wires": [
+            [
+                "10ce1f0e0e3d9cf3"
+            ]
+        ]
+    },
+    {
+        "id": "10ce1f0e0e3d9cf3",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 20",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1260,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "cff2d34e423665bd",
+        "type": "function",
+        "z": "cfaecfb99beb1f40",
+        "name": "function 26",
+        "func": "let working_data = msg.payload;\nlet id_list = [\"14\",\"30\",\"31\",\"33\",\"35\",\"36\",\"37\",\"38\",\"39\",\"40\",\"55\"];\nlet sendingdata =0\n\nfor (let i = 0;i<id_list.length; i++) {\n\n   for (let b = 0; b < working_data.length; b++) {\n\n       sendingdata[i][b] =b*i;\n}\n}\nmsg.payload = sendingdata;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 2230,
+        "y": 300,
+        "wires": [
+            [
+                "6cbfcaa7ca366a42"
+            ]
+        ]
+    },
+    {
+        "id": "6cbfcaa7ca366a42",
+        "type": "debug",
+        "z": "cfaecfb99beb1f40",
+        "name": "debug 23",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 2429.88330078125,
+        "y": 298.8833312988281,
+        "wires": []
+    },
+    {
+        "id": "1c1a5edef41716e3",
+        "type": "influxdb",
+        "hostname": "127.0.0.1",
+        "port": "8086",
+        "protocol": "http",
+        "database": "mydb",
+        "name": "influxdb v1 local",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "1.x",
+        "url": "https://localhost",
+        "timeout": "",
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "1fc84484f8ab1d8c",
+        "type": "ui_group",
+        "name": "Sensoru testins",
+        "tab": "a6128a46503e639e",
+        "order": 1,
+        "disp": true,
+        "width": "14",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "70fd2afacf8f9dd4",
+        "type": "influxdb",
+        "hostname": "127.0.0.1",
+        "port": 8086,
+        "protocol": "http",
+        "database": "database",
+        "name": "flux",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "1.8-flux",
+        "url": "http://localhost:8086",
+        "timeout": 10,
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "a6128a46503e639e",
+        "type": "ui_tab",
+        "name": "SensorTEST",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    }
+]
